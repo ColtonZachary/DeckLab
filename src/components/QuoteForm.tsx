@@ -66,11 +66,20 @@ export function QuoteForm() {
     setLoading(true);
     setError(null);
     const range = calculatePriceRange(answers);
+    const payload = { ...answers, priceRange: range };
+
     try {
-      const res = await fetch("/api/leads", {
+      if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "true") {
+        setSubmitted(true);
+        setStep(5);
+        return;
+      }
+
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+      const res = await fetch(`${basePath}/api/leads`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...answers, priceRange: range }),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error("Failed to submit");
       setSubmitted(true);

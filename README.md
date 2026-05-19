@@ -40,6 +40,20 @@ npm start
 
 Deploy to Vercel, Netlify, or any Node host that supports Next.js App Router.
 
+## GitHub Pages
+
+The site deploys automatically on push to `main` via GitHub Actions.
+
+**Live URL:** https://coltonzachary.github.io/DeckLab/
+
+### Enable Pages (one-time)
+
+1. Open **Settings → Pages** on [github.com/ColtonZachary/DeckLab](https://github.com/ColtonZachary/DeckLab)
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**
+3. Push to `main` — the workflow builds a static export and publishes the `out` folder
+
+The quote form shows your price range on GitHub Pages (no server). To capture leads, connect a service like [Formspree](https://formspree.io) or deploy the API on Vercel.
+
 ## Customize
 
 - Update phone/email in `src/components/Footer.tsx`
