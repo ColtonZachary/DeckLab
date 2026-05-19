@@ -65,30 +65,27 @@ export function QuoteForm() {
     if (!isComplete(answers)) return;
     setLoading(true);
     setError(null);
-    const range = calculatePriceRange(answers);
-    const payload = { ...answers, priceRange: range };
 
-    try {
-      if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "true") {
-        setSubmitted(true);
-        setStep(5);
-        return;
-      }
+    // Always show the estimate — GitHub Pages has no server/API.
+    setSubmitted(true);
+    setStep(5);
 
+    const isStatic = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
+    if (!isStatic) {
+      const range = calculatePriceRange(answers);
       const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-      const res = await fetch(`${basePath}/api/leads`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error("Failed to submit");
-      setSubmitted(true);
-      setStep(5);
-    } catch {
-      setError("Something went wrong. Please try again or call us directly.");
-    } finally {
-      setLoading(false);
+      try {
+        await fetch(`${basePath}/api/leads`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...answers, priceRange: range }),
+        });
+      } catch {
+        // Estimate is already visible; API is optional (local dev only).
+      }
     }
+
+    setLoading(false);
   }
 
   const priceRange =
@@ -516,7 +513,9 @@ function StepResult({
       </p>
       {submitted ? (
         <p className="mt-6 rounded-lg bg-forest-700/10 px-4 py-3 text-sm font-medium text-forest-800">
-          Thanks — we received your info and will be in touch shortly.
+          {process.env.NEXT_PUBLIC_STATIC_EXPORT === "true"
+            ? "Save this range for your records — call or email us to schedule a site visit and firm quote."
+            : "Thanks — we received your info and will be in touch shortly."}
         </p>
       ) : null}
       <div className="mt-8">

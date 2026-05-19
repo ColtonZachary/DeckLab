@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: isGithubPages,
   },
+  env: {
+    NEXT_PUBLIC_STATIC_EXPORT: isGithubPages ? "true" : "false",
+    NEXT_PUBLIC_BASE_PATH: basePath,
+  },
 };
 
 export default nextConfig;
